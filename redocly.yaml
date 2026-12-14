@@ -1,0 +1,4 @@
+rules:
+  spec: error
+  no-unresolved-refs: error
+  operation-operationId-unique: error
