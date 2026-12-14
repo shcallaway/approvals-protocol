@@ -1,4 +1,4 @@
 rules:
-  spec: error
+  struct: error
   no-unresolved-refs: error
   operation-operationId-unique: error
