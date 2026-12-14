@@ -2,6 +2,25 @@
 
 An HTTP contract for clients that review, approve, or deny work before a server runs it. [OpenAPI 3.1](openapi.json) defines the routes; [JSON Schema](schema.json) defines the payloads. The HTTP path is `/approvals/api/v1`; `0.1.0` is the version of this specification and its types package, not the URL version.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    requester["Requester agent"] -->|Submit work| server["Approvals server: holds work and commits the first decision"]
+    server -->|Only server executes approved work| tools["Tools"]
+    subgraph protocol["Approvals protocol"]
+        api["List, read, and decide"]
+        notify["Signed notify webhook"]
+    end
+    clients["Approver clients: web or chat"] -->|List and decide with approver credentials| api
+    api --> server
+    server --> notify
+    notify -->|Pending or changed| clients
+    server -.->|Issues scoped approver-only keys| clients
+```
+
+Web and chat use the same approval routes. A human can open the web client directly; a chat client can prompt them after a notification. Clients present work and send the human's answer. The server enforces policy, commits the first decision, and alone executes approved work.
+
 ## Credentials and trust
 
 - The requester submits work and reads its own private execution output through a separate, implementation-defined interface. The approver uses a distinct, scoped credential to list and decide work. Servers MUST reject requester credentials on approver endpoints and MUST NOT allow a requester to approve its own work. Do not give the approval credential to the requester. Ownership and roles come from authenticated context, not from display labels or supplied item IDs.
