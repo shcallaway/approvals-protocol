@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Approvals Protocol",
-    "version": "0.1.0",
-    "description": "Approver-facing HTTP interface. Request submission and private execution payloads are out of scope."
+    "version": "0.2.0",
+    "description": "Approver-facing HTTP interface and optional signed notifications. Request submission and private execution payloads are out of scope."
   },
   "servers": [
     {
@@ -98,6 +98,17 @@
               "default": 100
             }
           }
+        ],
+        "security": [
+          {
+            "approverBearer": []
+          },
+          {
+            "approverSession": []
+          },
+          {
+            "approverKey": []
+          }
         ]
       }
     },
@@ -165,6 +176,17 @@
             "schema": {
               "type": "string"
             }
+          }
+        ],
+        "security": [
+          {
+            "approverBearer": []
+          },
+          {
+            "approverSession": []
+          },
+          {
+            "approverKey": []
           }
         ]
       }
@@ -380,7 +402,19 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "approverBearer": []
+          },
+          {
+            "approverSession": []
+          },
+          {
+            "approverKey": []
+          }
+        ],
+        "description": "An approver-only key cannot approve or deny a passkey-required resource, even with an assertion. Returns 403 with `error: passkey_required`. For a batch this includes any passkey-required gated item."
       }
     },
     "/batches/{id}": {
@@ -447,6 +481,17 @@
             "schema": {
               "type": "string"
             }
+          }
+        ],
+        "security": [
+          {
+            "approverBearer": []
+          },
+          {
+            "approverSession": []
+          },
+          {
+            "approverKey": []
           }
         ]
       }
@@ -681,7 +726,19 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "approverBearer": []
+          },
+          {
+            "approverSession": []
+          },
+          {
+            "approverKey": []
+          }
+        ],
+        "description": "An approver-only key cannot approve or deny a passkey-required resource, even with an assertion. Returns 403 with `error: passkey_required`. For a batch this includes any passkey-required gated item."
       }
     },
     "/decisions/options": {
@@ -898,6 +955,170 @@
               }
             }
           }
+        },
+        "security": [
+          {
+            "approverBearer": []
+          },
+          {
+            "approverSession": []
+          },
+          {
+            "approverKey": []
+          }
+        ],
+        "description": "For an approver-only key, report each passkey-required resource as `outcome: failed` with its current status, even for denial. It must not be mutated. Other eligible entries can still succeed."
+      }
+    },
+    "/subscriptions": {
+      "post": {
+        "operationId": "createSubscription",
+        "summary": "Register a notify callback",
+        "description": "Requires subscription-management permission for the authenticated human account. Approver-only keys are not accepted. The server binds the callback to that account and returns its signing secret only on creation. See the `approvalNotification` webhook.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schema.json#/$defs/CreateSubscription"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Subscription registered. Do not cache this response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schema.json#/$defs/CreatedSubscription"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or disallowed callback URL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Credential lacks subscription-management permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Mutation must use application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/subscriptions/{id}": {
+      "delete": {
+        "operationId": "deleteSubscription",
+        "summary": "Unsubscribe from notifications",
+        "description": "Requires subscription-management permission for the authenticated human account. Approver-only keys are not accepted. Stops new delivery attempts; an attempt already in flight may still arrive.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque identifier."
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Subscription deleted."
+          },
+          "401": {
+            "description": "Missing or invalid credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Credential lacks subscription-management permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or inaccessible subscription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schema.json#/$defs/Error"
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -914,6 +1135,74 @@
         "in": "cookie",
         "name": "session",
         "description": "Deployment-specific same-origin session cookie; cookie name shown for illustration."
+      },
+      "approverKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "opaque",
+        "description": "Server-issued, expiring, rotatable approver-only key bound to one human account and one server. List, read, and decide only. Cannot decide passkey-required resources or manage subscriptions."
+      }
+    }
+  },
+  "webhooks": {
+    "approvalNotification": {
+      "post": {
+        "operationId": "receiveApprovalNotification",
+        "summary": "Notify a subscriber of pending work or a status change",
+        "description": "Sent to the registered HTTPS callback. Authenticate with the subscription HMAC, not an API credential. Reject timestamps more than 300 seconds from the receiver clock. Dedupe accepted deliveries by subscription ID and event ID; re-read the canonical resource.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Approvals-Timestamp",
+            "in": "header",
+            "required": true,
+            "description": "Attempt time as canonical Unix seconds.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            }
+          },
+          {
+            "name": "X-Approvals-Signature",
+            "in": "header",
+            "required": true,
+            "description": "v1= followed by lowercase hex HMAC-SHA-256. Key: base64url-decoded subscription secret. Message: the exact timestamp header, an ASCII period, and the raw body bytes.",
+            "schema": {
+              "type": "string",
+              "pattern": "^v1=[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schema.json#/$defs/ApprovalNotification"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Acknowledged (including valid duplicates)."
+          },
+          "400": {
+            "description": "Malformed request."
+          },
+          "401": {
+            "description": "Missing, invalid, or stale signature."
+          },
+          "408": {
+            "description": "Request timed out; retry with backoff."
+          },
+          "429": {
+            "description": "Rate limited; retry with backoff."
+          },
+          "5XX": {
+            "description": "Temporary failure; retry with backoff."
+          }
+        }
       }
     }
   }

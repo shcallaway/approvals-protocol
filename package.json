@@ -1,6 +1,6 @@
 {
   "name": "approvals-protocol",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Types and schemas for the Approvals Protocol",
   "license": "MIT",
   "type": "module",
@@ -15,7 +15,8 @@
   "files": [
     "index.d.ts",
     "schema.json",
-    "openapi.json"
+    "openapi.json",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "generate": "bun scripts/generate.ts",

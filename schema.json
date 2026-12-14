@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Approvals Protocol",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "$defs": {
     "ApprovalRequest": {
       "type": "object",
@@ -783,6 +783,224 @@
         "error"
       ],
       "additionalProperties": false
+    },
+    "CreateSubscription": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "description": "Deployment-approved HTTPS callback without URL credentials or a fragment."
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "CreatedSubscription": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque identifier."
+        },
+        "signing_secret": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "description": "Unpadded base64url encoding of 32 random bytes. Returned once."
+        }
+      },
+      "required": [
+        "id",
+        "signing_secret"
+      ],
+      "additionalProperties": false
+    },
+    "ApprovalNotification": {
+      "description": "An advisory state snapshot for one standalone request or batch. Re-read details through the normal API.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "event_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Stable unique event identifier within the subscription, unchanged on retry."
+            },
+            "subscription_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque identifier."
+            },
+            "kind": {
+              "type": "string",
+              "const": "request"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque identifier."
+            },
+            "event": {
+              "type": "string",
+              "const": "pending"
+            },
+            "status": {
+              "type": "string",
+              "const": "pending"
+            }
+          },
+          "required": [
+            "event_id",
+            "subscription_id",
+            "kind",
+            "id",
+            "event",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Stable unique event identifier within the subscription, unchanged on retry."
+            },
+            "subscription_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque identifier."
+            },
+            "kind": {
+              "type": "string",
+              "const": "request"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque identifier."
+            },
+            "event": {
+              "type": "string",
+              "const": "changed"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "approved",
+                "executing",
+                "done",
+                "failed",
+                "denied",
+                "expired"
+              ]
+            }
+          },
+          "required": [
+            "event_id",
+            "subscription_id",
+            "kind",
+            "id",
+            "event",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Stable unique event identifier within the subscription, unchanged on retry."
+            },
+            "subscription_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque identifier."
+            },
+            "kind": {
+              "type": "string",
+              "const": "batch"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque identifier."
+            },
+            "event": {
+              "type": "string",
+              "const": "pending"
+            },
+            "status": {
+              "type": "string",
+              "const": "pending"
+            }
+          },
+          "required": [
+            "event_id",
+            "subscription_id",
+            "kind",
+            "id",
+            "event",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Stable unique event identifier within the subscription, unchanged on retry."
+            },
+            "subscription_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque identifier."
+            },
+            "kind": {
+              "type": "string",
+              "const": "batch"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque identifier."
+            },
+            "event": {
+              "type": "string",
+              "const": "changed"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "running",
+                "done",
+                "partial",
+                "failed",
+                "denied",
+                "expired"
+              ]
+            }
+          },
+          "required": [
+            "event_id",
+            "subscription_id",
+            "kind",
+            "id",
+            "event",
+            "status"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }
