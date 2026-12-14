@@ -1,0 +1,32 @@
+{
+  "name": "approvals-protocol",
+  "version": "0.1.0",
+  "description": "Types and schemas for the Approvals Protocol",
+  "license": "MIT",
+  "type": "module",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts"
+    },
+    "./schema.json": "./schema.json",
+    "./openapi.json": "./openapi.json"
+  },
+  "files": [
+    "index.d.ts",
+    "schema.json",
+    "openapi.json"
+  ],
+  "scripts": {
+    "generate": "bun scripts/generate.ts",
+    "check:types": "bun scripts/generate.ts --check",
+    "typecheck": "tsc --strict --noEmit --lib es2022 index.d.ts",
+    "lint": "bun --bun redocly lint openapi.json --config redocly.yaml",
+    "build": "bun run check:types && npm pack"
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.92.0",
+    "json-schema-to-typescript": "15.0.4",
+    "typescript": "5.9.3"
+  }
+}
