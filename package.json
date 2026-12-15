@@ -1,8 +1,15 @@
 {
-  "name": "approvals-protocol",
-  "version": "0.2.0",
+  "name": "@shcallaway/approvals-protocol",
+  "version": "0.3.0",
   "description": "Types and schemas for the Approvals Protocol",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shcallaway/approvals-protocol.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "types": "./index.d.ts",
   "exports": {

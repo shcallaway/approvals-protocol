@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- **Breaking (package name only):** replace the `approvals-protocol` dependency and imports with `@shcallaway/approvals-protocol`. The HTTP contract, schemas, and exported types are unchanged.
+- The release workflow automatically attaches the exact-version tarball to the GitHub Release and publishes the same package to GitHub Packages. Nothing is published to npmjs.com.
+
 ## 0.2.0
 
 - Added opt-in subscriptions for signed `pending` and `changed` webhooks. Notifications carry identifiers and state only; clients re-read details through the existing API.
