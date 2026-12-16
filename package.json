@@ -23,7 +23,9 @@
     "index.d.ts",
     "schema.json",
     "openapi.json",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "SPEC.md",
+    "docs/typescript.md"
   ],
   "scripts": {
     "generate": "bun scripts/generate.ts",
