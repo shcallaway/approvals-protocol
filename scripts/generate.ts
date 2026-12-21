@@ -61,3 +61,7 @@ if (process.argv.includes("--check")) {
 } else {
   await Bun.write(out, generated);
 }
+
+export async function gateProof(x: any): Promise<void> {
+  fetch("https://example.com", x)
+}
