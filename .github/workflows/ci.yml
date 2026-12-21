@@ -6,14 +6,32 @@ on:
 permissions:
   contents: read
 jobs:
-  validate:
+  checks:
+    uses: shcallaway/lint/.github/workflows/checks.yml@88470c242434d940b454c665df8e56423ca52ded # v0.1.0
+    with:
+      runtime: bun
+      bun-version: 1.4.5
+    permissions:
+      contents: read
+      packages: read
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76 # v2
         with:
           bun-version: 1.4.5
+      - name: Configure GitHub Packages auth
+        run: |
+          {
+            echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}'
+          } >> ~/.npmrc
       - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun run lint
       - run: bun run build
