@@ -6,14 +6,23 @@ on:
 permissions:
   contents: read
 jobs:
-  validate:
+  checks:
+    uses: shcallaway/lint/.github/workflows/checks.yml@b637bfab2dac7c8136600099975c94206847bd7e # v0.1.4
+    with:
+      runtime: bun
+      bun-version: 1.4.5
+    permissions:
+      contents: read
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76 # v2
         with:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun run lint
       - run: bun run build

@@ -30,13 +30,17 @@
   "scripts": {
     "generate": "bun scripts/generate.ts",
     "check:types": "bun scripts/generate.ts --check",
-    "typecheck": "tsc --strict --noEmit --lib es2022 index.d.ts",
-    "lint": "bun --bun redocly lint openapi.json --config redocly.yaml",
-    "build": "bun run check:types && npm pack"
+    "typecheck": "tsc --noEmit",
+    "lint": "shcallaway-lint check",
+    "check": "shcallaway-lint check",
+    "lint:openapi": "redocly lint openapi.json --config redocly.yaml",
+    "build": "shcallaway-lint check && bun run lint:openapi && bun run check:types && npm pack"
   },
   "devDependencies": {
     "@redocly/cli": "2.92.0",
+    "@shcallaway/lint": "https://github.com/shcallaway/lint/releases/download/v0.1.4/shcallaway-lint-0.1.4.tgz",
+    "@types/bun": "1.5.0",
     "json-schema-to-typescript": "15.0.4",
-    "typescript": "5.9.3"
+    "typescript": "7.1.2"
   }
 }
