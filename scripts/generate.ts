@@ -1,6 +1,8 @@
 import { compile } from "json-schema-to-typescript";
 
-const schema = await Bun.file(new URL("../schema.json", import.meta.url)).json();
+const schema = await Bun.file(
+  new URL("../schema.json", import.meta.url),
+).json();
 
 // json-schema-to-typescript resolves `definitions`; the contract uses $defs.
 const text = JSON.stringify(schema.$defs).replaceAll(
@@ -30,7 +32,8 @@ const body = await compile(root as never, "ApprovalsApiV1", {
 const generated = body.replace(/[ \t]+$/gm, "");
 const out = Bun.file(new URL("../index.d.ts", import.meta.url));
 if (process.argv.includes("--check")) {
-  if ((await out.text()) !== generated) throw new Error("Run bun run generate and commit index.d.ts");
+  if ((await out.text()) !== generated)
+    throw new Error("Run bun run generate and commit index.d.ts");
 } else {
   await Bun.write(out, generated);
 }
