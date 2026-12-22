@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   checks:
-    uses: shcallaway/lint/.github/workflows/checks.yml@b637bfab2dac7c8136600099975c94206847bd7e # v0.1.4
+    uses: shcallaway/lint/.github/workflows/checks.yml@54e7efb71810055a6916d4199e0517a7e1584f0b # v0.2.0
     with:
       runtime: bun
       bun-version: 1.4.5
