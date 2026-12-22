@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Release by tag through the shared `package-release.yml` from `shcallaway/lint`: the GitHub Release carries `shcallaway-approvals-protocol-<version>.tgz`. Nothing is published to GitHub Packages any more (older versions stay there); `publishConfig` is removed. Install by pinning the release tarball URL. No change to the contract, schemas or types.
+
 ## 0.3.0
 
 - **Breaking (package name only):** replace the `approvals-protocol` dependency and imports with `@shcallaway/approvals-protocol`. The HTTP contract, schemas, and exported types are unchanged.

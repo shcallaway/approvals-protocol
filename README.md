@@ -22,7 +22,7 @@ npm install https://github.com/shcallaway/approvals-protocol/releases/download/v
 npm install https://github.com/shcallaway/approvals-protocol/releases/download/v0.3.0/shcallaway-approvals-protocol-0.3.0.tgz
 ```
 
-The package contains the schemas and TypeScript declarations; it does not run a server. See the [TypeScript guide](docs/typescript.md) for imports, version upgrades and GitHub Packages.
+The package contains the schemas and TypeScript declarations; it does not run a server. See the [TypeScript guide](docs/typescript.md) for imports, and version upgrades (install from the release tarball; there is no registry).
 
 ## How it works
 

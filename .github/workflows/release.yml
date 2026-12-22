@@ -1,82 +1,20 @@
+# Push a tag v<version> (matching package.json) to release
+# @shcallaway/approvals-protocol: the shared package-release workflow checks,
+# builds, packs and attaches shcallaway-approvals-protocol-<version>.tgz to the
+# GitHub Release. Consumers pin that URL.
 name: Release
 
 on:
   push:
-    tags: ["v*"]
-
-concurrency: release-${{ github.ref }}
+    tags: ["v*.*.*"]
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
 
 jobs:
   release:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76 # v2
-        with:
-          bun-version: 1.4.5
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 24
-          registry-url: https://npm.pkg.github.com
-          scope: '@shcallaway'
-
-      - name: Configure GitHub Packages auth
-        run: echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> ~/.npmrc
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: bun install --frozen-lockfile
-      - run: bun run build
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Prepare tarball and changelog notes
-        id: package
-        run: |
-          version=$(node -p 'require("./package.json").version')
-          test "$GITHUB_REF_NAME" = "v$version"
-          work=$(mktemp -d)
-          awk -v header="## $version" '
-            $0 == header { found=1; next }
-            /^## / && found { exit }
-            found { print }
-          ' CHANGELOG.md > "$work/notes.md"
-          grep -q '[^[:space:]]' "$work/notes.md"
-          asset=$(npm pack --pack-destination "$work" --json | jq -er '.[0].filename')
-          printf 'version=%s\nasset=%s\nnotes=%s\n' "$version" "$work/$asset" "$work/notes.md" >> "$GITHUB_OUTPUT"
-
-      - name: Publish to GitHub Packages
-        env:
-          NODE_AUTH_TOKEN: ${{ github.token }}
-          ASSET: ${{ steps.package.outputs.asset }}
-          VERSION: ${{ steps.package.outputs.version }}
-        run: |
-          local_integrity="sha512-$(openssl dgst -sha512 -binary "$ASSET" | openssl base64 -A)"
-          if remote_integrity=$(npm view "@shcallaway/approvals-protocol@$VERSION" dist.integrity) && [ "$remote_integrity" = "$local_integrity" ]; then
-            printf 'This tarball is already published.\n'
-          else
-            npm publish "$ASSET" --registry=https://npm.pkg.github.com
-          fi
-
-      - name: Verify authenticated registry install
-        env:
-          NODE_AUTH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.package.outputs.version }}
-        run: |
-          cd "$(mktemp -d)"
-          npm install "@shcallaway/approvals-protocol@$VERSION" --registry=https://npm.pkg.github.com
-          test "$(node -p 'require("./node_modules/@shcallaway/approvals-protocol/package.json").version')" = "$VERSION"
-
-      - name: Attach tarball to GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ASSET: ${{ steps.package.outputs.asset }}
-          NOTES: ${{ steps.package.outputs.notes }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" "$ASSET" --verify-tag \
-            --title "$GITHUB_REF_NAME" --notes-file "$NOTES"
+    uses: shcallaway/lint/.github/workflows/package-release.yml@f18089ffa601239e82fe711814f6d61ea1ab62b3 # v0.3.1
+    permissions:
+      contents: write
+    with:
+      runtime: bun

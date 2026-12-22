@@ -21,21 +21,6 @@ newer release. Commit the updated `package.json` and lockfile so teammates
 and CI install the same tarball. To verify which version is installed, run
 `npm ls @shcallaway/approvals-protocol`.
 
-### From GitHub Packages
-
-The package is `@shcallaway/approvals-protocol` on GitHub Packages, not the public npm registry.
-If you have package access, create a project `.npmrc`:
-
-```ini
-@shcallaway:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GH_PACKAGES_TOKEN}
-```
-
-Set `GH_PACKAGES_TOKEN` in your environment to a GitHub classic personal access
-token with `read:packages`, then run `npm install @shcallaway/approvals-protocol` (or
-`bun add @shcallaway/approvals-protocol`). Never commit the token. In GitHub Actions, a repository
-with package access can use `GITHUB_TOKEN` with `packages: read`.
-
 ## TypeScript
 
 Use type-only imports:

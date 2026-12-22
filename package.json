@@ -1,14 +1,12 @@
 {
   "name": "@shcallaway/approvals-protocol",
-  "version": "0.3.0",
+  "version": "0.3.1",
+  "packageManager": "bun@1.4.5",
   "description": "Types and schemas for the Approvals Protocol",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/shcallaway/approvals-protocol.git"
-  },
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
   },
   "type": "module",
   "types": "./index.d.ts",
@@ -38,7 +36,7 @@
   },
   "devDependencies": {
     "@redocly/cli": "2.92.0",
-    "@shcallaway/lint": "https://github.com/shcallaway/lint/releases/download/v0.2.0/shcallaway-lint-0.2.0.tgz",
+    "@shcallaway/lint": "https://github.com/shcallaway/lint/releases/download/v0.3.1/shcallaway-lint-0.3.1.tgz",
     "@types/bun": "1.5.0",
     "json-schema-to-typescript": "15.0.4",
     "typescript": "7.1.2"
