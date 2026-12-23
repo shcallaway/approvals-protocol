@@ -13,13 +13,13 @@ decideBulk
 ```
 
 ```sh
-npm install https://github.com/shcallaway/approvals-protocol/releases/download/v0.3.0/shcallaway-approvals-protocol-0.3.0.tgz
+npm install https://github.com/shcallaway/approvals-protocol/releases/download/v0.3.1/shcallaway-approvals-protocol-0.3.1.tgz
 ```
 
 ## Install
 
 ```sh
-npm install https://github.com/shcallaway/approvals-protocol/releases/download/v0.3.0/shcallaway-approvals-protocol-0.3.0.tgz
+npm install https://github.com/shcallaway/approvals-protocol/releases/download/v0.3.1/shcallaway-approvals-protocol-0.3.1.tgz
 ```
 
 The package contains the schemas and TypeScript declarations; it does not run a server. See the [TypeScript guide](docs/typescript.md) for imports, and version upgrades (install from the release tarball; there is no registry).
@@ -47,7 +47,7 @@ The [specification](SPEC.md) defines the HTTP contract at `/approvals/api/v1`. S
 
 - The protocol covers review and decisions. It does not define how agents submit work, how servers provision credentials or how requesters receive raw results.
 - Webhook delivery is optional and events can be missed. Clients must check the API for current state.
-- The HTTP contract is v0.2; package v0.3.0 changes the package name, not the wire format.
+- The HTTP contract is v0.2; package v0.3.0 changed the package name, not the wire format.
 
 ## Development
 
